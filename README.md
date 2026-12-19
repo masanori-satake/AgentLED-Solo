@@ -19,6 +19,8 @@ It is **not a physical LED device**, and it is **not an AI agent itself**. It ne
 
 ![AgentLED lamps in the VS Code status bar: waiting, working, completed, idle](images/screenshot-vscode.png)
 
+![AgentLED lamps in the Kiro status bar: waiting, working, completed](images/screenshot-kiro.png)
+
 <a id="en-how-it-works"></a>
 ### How it works
 
