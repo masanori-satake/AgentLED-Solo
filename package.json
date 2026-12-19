@@ -1,0 +1,142 @@
+{
+  "name": "agentled-solo",
+  "displayName": "AgentLED-Solo",
+  "publisher": "masanori-satake",
+  "version": "1.0.0",
+  "description": "%agentled.description%",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.109.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentled.showSessions",
+        "title": "%agentled.command.showSessions.title%",
+        "category": "%agentled.category%"
+      },
+      {
+        "command": "agentled.installHooks",
+        "title": "%agentled.command.installHooks.title%",
+        "category": "%agentled.category%"
+      },
+      {
+        "command": "agentled.uninstallHooks",
+        "title": "%agentled.command.uninstallHooks.title%",
+        "category": "%agentled.category%"
+      },
+      {
+        "command": "agentled.clearStates",
+        "title": "%agentled.command.clearStates.title%",
+        "category": "%agentled.category%"
+      }
+    ],
+    "configuration": {
+      "title": "AgentLED-Solo",
+      "properties": {
+        "agentled.maxLamps": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "description": "%agentled.config.maxLamps.description%"
+        },
+        "agentled.completedLingerSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 0,
+          "description": "%agentled.config.completedLingerSeconds.description%"
+        },
+        "agentled.idleAfterMinutes": {
+          "type": "number",
+          "default": 15,
+          "minimum": 1,
+          "description": "%agentled.config.idleAfterMinutes.description%"
+        },
+        "agentled.copilotWaitingInferenceSeconds": {
+          "type": "number",
+          "default": 20,
+          "minimum": 0,
+          "description": "%agentled.config.copilotWaitingInferenceSeconds.description%"
+        },
+        "agentled.idleLingerSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 0,
+          "description": "%agentled.config.idleLingerSeconds.description%"
+        },
+        "agentled.showAgents": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "all",
+            "copilot",
+            "kiro"
+          ],
+          "default": "auto",
+          "description": "%agentled.config.showAgents.description%",
+          "enumDescriptions": [
+            "%agentled.config.showAgents.auto%",
+            "%agentled.config.showAgents.all%",
+            "%agentled.config.showAgents.copilot%",
+            "%agentled.config.showAgents.kiro%"
+          ]
+        },
+        "agentled.completedUntilClick": {
+          "type": "boolean",
+          "default": false,
+          "description": "%agentled.config.completedUntilClick.description%"
+        },
+        "agentled.escalateLongWaiting": {
+          "type": "boolean",
+          "default": true,
+          "description": "%agentled.config.escalateLongWaiting.description%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.js --production",
+    "compile": "npm run check-types && node esbuild.js",
+    "build": "node esbuild.js",
+    "check-types": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "npm run check-types && npm run check-readme-anchors",
+    "test": "node esbuild.test.js && node --test dist-test/state.test.js",
+    "package": "npm run compile && vsce package --no-dependencies",
+    "check-version": "node scripts/check-version.js",
+    "check-version-bump": "node scripts/check-version.js --check-bump",
+    "update-version": "node scripts/update-version.js",
+    "check-readme-anchors": "node scripts/check-readme-anchors.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "^1.109.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.28.1",
+    "typescript": "^6.0.3"
+  },
+  "icon": "icon.png",
+  "keywords": [
+    "agent",
+    "status",
+    "copilot",
+    "kiro",
+    "led",
+    "session"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/masanori-satake/AgentLED-Solo.git"
+  },
+  "homepage": "https://github.com/masanori-satake/AgentLED-Solo#readme",
+  "bugs": {
+    "url": "https://github.com/masanori-satake/AgentLED-Solo/issues"
+  }
+}

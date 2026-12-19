@@ -1,0 +1,13 @@
+{
+  "_agentled": { "managedBy": "agentled-solo", "schema": 1 },
+  "_comment": "Copilot workspace hooks sample. Place as .github/hooks/agent-led.json, or use the extension command 'AgentLED: フックを設置' for the user-level file ~/.copilot/hooks/agent-led.json. Adjust the script path. Event names are the camelCase set verified on the test PC 2026-12-19.",
+  "version": 1,
+  "hooks": {
+    "sessionStart": [{ "type": "command", "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\.agent-led\hooks\agent-led-hook.ps1\" -Event sessionStart", "timeoutSec": 10 }],
+    "sessionEnd": [{ "type": "command", "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\.agent-led\hooks\agent-led-hook.ps1\" -Event sessionEnd", "timeoutSec": 10 }],
+    "userPromptSubmitted": [{ "type": "command", "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\.agent-led\hooks\agent-led-hook.ps1\" -Event userPromptSubmitted", "timeoutSec": 10 }],
+    "preToolUse": [{ "type": "command", "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\.agent-led\hooks\agent-led-hook.ps1\" -Event preToolUse", "timeoutSec": 10 }],
+    "postToolUse": [{ "type": "command", "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\.agent-led\hooks\agent-led-hook.ps1\" -Event postToolUse", "timeoutSec": 10 }],
+    "agentStop": [{ "type": "command", "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\.agent-led\hooks\agent-led-hook.ps1\" -Event agentStop", "timeoutSec": 10 }]
+  }
+}

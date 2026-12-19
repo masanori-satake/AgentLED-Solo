@@ -1,0 +1,12 @@
+{
+  "_agentled": { "managedBy": "agentled-solo", "schema": 1 },
+  "_comment": "Kiro workspace hooks sample. Place as .kiro/hooks/agent-led.json, or use the extension command 'AgentLED: フックを設置' for ~/.kiro/hooks/agent-led.json (global effectiveness to be verified on device). Adjust the script path.",
+  "version": "v1",
+  "hooks": [
+    { "name": "agent-led-UserPromptSubmit", "trigger": "UserPromptSubmit", "action": { "type": "command", "command": "node \"%USERPROFILE%\\.agent-led\\hooks\\agent-led-hook.cjs\" UserPromptSubmit" } },
+    { "name": "agent-led-PreToolUse", "trigger": "PreToolUse", "action": { "type": "command", "command": "node \"%USERPROFILE%\\.agent-led\\hooks\\agent-led-hook.cjs\" PreToolUse" } },
+    { "name": "agent-led-PermissionRequest", "trigger": "PermissionRequest", "action": { "type": "command", "command": "node \"%USERPROFILE%\\.agent-led\\hooks\\agent-led-hook.cjs\" PermissionRequest" } },
+    { "name": "agent-led-PostToolUse", "trigger": "PostToolUse", "action": { "type": "command", "command": "node \"%USERPROFILE%\\.agent-led\\hooks\\agent-led-hook.cjs\" PostToolUse" } },
+    { "name": "agent-led-Stop", "trigger": "Stop", "action": { "type": "command", "command": "node \"%USERPROFILE%\\.agent-led\\hooks\\agent-led-hook.cjs\" Stop" } }
+  ]
+}

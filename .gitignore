@@ -1,0 +1,28 @@
+# dependencies
+/node_modules
+
+# build outputs
+/dist
+/build
+/out
+/.vscode-test
+*.zip
+*.vsix
+
+# logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE & local env
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+.env
+.env.local
+
+# AI agent work directories (reports, reviews, scratch files)
+.agents/
+
+# test build output
+/dist-test
