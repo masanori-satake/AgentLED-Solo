@@ -1,0 +1,70 @@
+name: 'Marketplace公開 OIDC試行 (Publish to Marketplace via Trusted Publishing)'
+
+# VS Code Marketplace Trusted Publishing（OIDC）の試行用ワークフロー。
+#
+# - 既存の release-package.yml（common-workflows base-release-vscode 経由、
+#   VSCE_PAT / OVSX_PAT 使用）は変更せず、切り戻し経路として残す。
+# - 本ワークフローは Marketplace への公開だけを行い、Open VSX 公開と
+#   GitHub Release 作成は行わない。PAT は使わない（OIDC 失敗時に PAT へ
+#   フォールバックしないのは vsce の仕様）。
+# - 事前に Marketplace の publisher 管理画面で Trusted Publishing ポリシーを
+#   作成すること（Repository owner: masanori-satake / Repository:
+#   AgentLED-Solo / Workflow: publish-marketplace-oidc.yml /
+#   Environment: 空欄）。
+# - Trusted Publishing には @vscode/vsce 4.0.0 以降と Node.js 22 以降が
+#   必要なため、devDependencies の vsce ^3 ではなく npx で 4 系を指定する。
+#
+# 公式手順: https://code.visualstudio.com/api/working-with-extensions/publishing-extension
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # 公開途中のキャンセルによる部分公開を防ぐため、キャンセルせず直列化する
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: 'MarketplaceへOIDC公開 (Publish to Marketplace with OIDC)'
+    # 手動公開は main ブランチからのみ実行する（release-package.yml と同じ設計）
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # GitHub OIDC トークンの発行に必要（Trusted Publishing の前提）
+      id-token: write
+
+    steps:
+      - name: 'コードのチェックアウト (Checkout Code)'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 'Node.js環境のセットアップ (Setup Node.js)'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: '依存関係のインストール (Install Dependencies)'
+        run: npm ci
+
+      # 公開ゲート: テスト未通過のコミットを公開しない（base-release-vscode と同じ）
+      - name: '公開前テストの実行 (Test before Publish, wrapped with xvfb)'
+        run: xvfb-run --auto-servernum npm test
+
+      - name: 'VSIXパッケージの作成 (Package Extension as .vsix)'
+        run: npx --yes @vscode/vsce@^4.0.0 package --no-git-tag-version
+
+      - name: 'VSIXファイルパスの特定 (Determine VSIX File Path)'
+        id: vsix_info
+        run: |
+          VSIX_PATH=$(ls *.vsix | head -n 1)
+          echo "vsix_path=${VSIX_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: 'Visual Studio Marketplace へOIDC公開 (Publish to VS Marketplace with OIDC)'
+        env:
+          PACKAGE_PATH: ${{ steps.vsix_info.outputs.vsix_path }}
+        run: npx --yes @vscode/vsce@^4.0.0 publish --oidc --packagePath "$PACKAGE_PATH" --skip-duplicate
