@@ -1,6 +1,6 @@
 # AgentLED-Solo
 
-[![Version](https://img.shields.io/badge/version-v1.0.1-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-v1.0.2-blue.svg)](package.json)
 [![Visual Studio Marketplace](https://vsmarketplacebadges.dev/version/masanori-satake.agentled-solo.svg?label=Marketplace&color=blue)](https://marketplace.visualstudio.com/items?itemName=masanori-satake.agentled-solo)
 [![Open VSX](https://img.shields.io/open-vsx/v/masanori-satake/agentled-solo?label=Open%20VSX)](https://open-vsx.org/extension/masanori-satake/agentled-solo)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/masanori-satake/AgentLED-Solo)](https://github.com/masanori-satake/AgentLED-Solo/releases)

@@ -3,6 +3,12 @@
 All notable changes to AgentLED-Solo are documented here.
 変更内容はここに記録します。
 
+## [1.0.2] - 2026-12-19
+
+- Fixed invalid JSON escapes in the Copilot hook sample (`hooks/copilot/agent-led.hooks.sample.json`) so it can be copied as-is; also added the Marketplace Trusted Publishing (OIDC) trial workflow
+
+- Copilot フックのサンプル（`hooks/copilot/agent-led.hooks.sample.json`）の不正な JSON エスケープを修正し、そのままコピーして使えるようにしました。あわせて Marketplace Trusted Publishing（OIDC）試行ワークフローを追加
+
 ## [1.0.1] - 2026-12-19
 
 - Documentation only: store badges (Marketplace / Open VSX / GitHub Release) added to the README after the initial publication
