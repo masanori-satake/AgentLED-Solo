@@ -17,6 +17,8 @@
 
 It is **not a physical LED device**, and it is **not an AI agent itself**. It never approves anything on your behalf, and it makes no sound. It only shows state.
 
+![AgentLED lamps in the VS Code status bar: waiting, working, completed, idle](images/screenshot-vscode.png)
+
 <a id="en-how-it-works"></a>
 ### How it works
 
@@ -28,11 +30,11 @@ It is **not a physical LED device**, and it is **not an AI agent itself**. It ne
 
 | Lamp | Meaning |
 |---|---|
-| Pulsing lamp (teal) | Working |
-| Blinking amber lamp | Waiting for your approval. For Copilot this is *inferred* — see Limitations. After 3 minutes the blink becomes faster and larger (`agentled.escalateLongWaiting`) |
+| Pulsing lamp (blue) | Working |
+| Blinking orange lamp | Waiting for your approval. For Copilot this is *inferred* — see Limitations. After 3 minutes the blink becomes faster (`agentled.escalateLongWaiting`) |
 | Green lamp | Completed (stays for a while, then disappears; with `agentled.completedUntilClick` it stays until you click it) |
-| Red triangle | Error (display only; hooks do not currently report errors). Triangle, so it differs from completed by shape, not only colour |
-| Grey outline lamp | Idle (disappears shortly after). One grey outline lamp is always shown, even with no sessions, so you can tell the extension is there |
+| Warning triangle | Error (display only; hooks do not currently report errors). Triangle, so it differs from completed by shape, not only colour |
+| White lamp | Idle (disappears shortly after). One white lamp is always shown, even with no sessions, so you can tell the extension is there |
 
 When several sessions run at once, lamps are ordered by attention priority (waiting > error > working > completed > idle), up to `agentled.maxLamps`; the rest are shown as `+N`. The tooltip lists every session with its state, tool name, and elapsed time. Clicking the lamp opens the session list; choosing one opens the chat view (there is no official way to jump to a specific session yet).
 
@@ -49,7 +51,7 @@ To stop using it, run **AgentLED: Remove Hooks (Copilot / Kiro)**. It deletes th
 ### Limitations
 
 - **Question-waiting cannot be detected.** Neither Copilot nor Kiro provides an event meaning "the agent asked you a question and is waiting for your answer", so the lamp keeps showing such a session as working until it times out and falls back to idle.
-- **Copilot waiting is inferred.** Copilot has no approval-wait event, so if a tool call (`preToolUse`) is not followed by `postToolUse` for `agentled.copilotWaitingInferenceSeconds` (default 20 s), the lamp turns amber and the tooltip marks it as inferred. A tool that simply takes a long time can therefore look like an approval wait. Kiro reports approval-wait directly (`PermissionRequest`), so no inference is used there.
+- **Copilot waiting is inferred.** Copilot has no approval-wait event, so if a tool call (`preToolUse`) is not followed by `postToolUse` for `agentled.copilotWaitingInferenceSeconds` (default 20 s), the lamp turns orange and the tooltip marks it as inferred. A tool that simply takes a long time can therefore look like an approval wait. Kiro reports approval-wait directly (`PermissionRequest`), so no inference is used there.
 - A completion event occasionally never arrives. In that case, a session with no events for `agentled.idleAfterMinutes` (default 15 min) falls back to idle and then disappears.
 
 <a id="en-privacy"></a>
@@ -69,7 +71,7 @@ To stop using it, run **AgentLED: Remove Hooks (Copilot / Kiro)**. It deletes th
 | `agentled.idleLingerSeconds` | 60 | Seconds the idle lamp stays visible |
 | `agentled.showAgents` | `auto` | Which agents this editor shows: `auto` = only this editor's agent (Copilot in VS Code, Kiro in Kiro), `all` = cross-editor view, or `copilot` / `kiro` |
 | `agentled.completedUntilClick` | `false` | Keep the completed lamp until clicked |
-| `agentled.escalateLongWaiting` | `true` | Faster, larger blink after 3 minutes of waiting |
+| `agentled.escalateLongWaiting` | `true` | Faster blink after 3 minutes of waiting |
 
 <a id="en-license"></a>
 ### License
@@ -96,11 +98,11 @@ MIT
 
 | ランプ | 意味 |
 |---|---|
-| ティール色のランプが呼吸するように大きさを変える | 作業中 |
-| オレンジ色のランプが点滅する | 承認待ち。Copilot では推定です（「制限」を参照）。3分を超えると点滅が速く大きくなります（`agentled.escalateLongWaiting`） |
+| 青色のランプが脈動する | 作業中 |
+| オレンジ色のランプが点滅する | 承認待ち。Copilot では推定です（「制限」を参照）。3分を超えると点滅が速くなります（`agentled.escalateLongWaiting`） |
 | 緑色のランプ | 完了（少し残して消えます。`agentled.completedUntilClick` を有効にすると、クリックするまで残ります） |
-| 赤色の三角 | エラー（表示のみで、現在のフックからはエラーが通知されません）。完了とは色だけでなく形でも区別します |
-| 灰色の輪郭だけのランプ | 待機（まもなく消えます）。セッションが無いときもこのランプが1つ常に表示されるので、拡張が動作していることが分かります |
+| 警告の三角 | エラー（表示のみで、現在のフックからはエラーが通知されません）。完了とは色だけでなく形でも区別します |
+| 白色のランプ | 待機（まもなく消えます）。セッションが無いときもこのランプが1つ常に表示されるので、拡張が動作していることが分かります |
 
 セッションが複数あるときは、注意が必要な順（承認待ち＞エラー＞作業中＞完了＞待機）に最大 `agentled.maxLamps` 個までランプが並び、超えた分は `+N` と表示されます。ツールチップには、すべてのセッションについて状態・ツール名・経過時間が表示されます。ランプをクリックするとセッション一覧が表示され、セッションを選ぶとチャットビューが開きます（特定のセッションへ直接移動する公式の方法はまだありません）。
 
@@ -137,7 +139,7 @@ MIT
 | `agentled.idleLingerSeconds` | 60 | 待機のランプを残す秒数 |
 | `agentled.showAgents` | `auto` | このエディタに表示するエージェント。`auto` はこのエディタのエージェントだけ（VS Code では Copilot、Kiro では Kiro）、`all` はエディタをまたいで全部、`copilot` / `kiro` は片方だけ |
 | `agentled.completedUntilClick` | `false` | 完了のランプをクリックするまで残す |
-| `agentled.escalateLongWaiting` | `true` | 承認待ちが3分を超えたら点滅を速く大きくする |
+| `agentled.escalateLongWaiting` | `true` | 承認待ちが3分を超えたら点滅を速くする |
 
 <a id="ja-license"></a>
 ### ライセンス

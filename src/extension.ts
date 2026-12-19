@@ -20,14 +20,6 @@ import {
 import { installAction, removable, withMarker, WRITER_FILES } from "./hooks";
 
 const STATE_DIR = path.join(os.homedir(), ".agent-led");
-const COLORS: Record<LedState, string> = {
-  working: "#4ec9b0",
-  waiting: "#e8b33d",
-  completed: "#89d185",
-  error: "#f14c4c",
-  idle: "#808080",
-};
-
 function readOptions(): LedOptions {
   const cfg = vscode.workspace.getConfiguration("agentled");
   return {
@@ -67,48 +59,37 @@ function readRecords(): SessionRecord[] {
 }
 
 /**
- * Status-bar lamp. Codicons all share one fixed box width, so blinking and
- * state changes never change the item width. The old ●/○ text glyphs have
- * font-dependent widths and made the status bar jitter while blinking
- * (verified on Kiro, 2026-12-19).
+ * Status-bar lamps are emoji in a single item (2026-12-19). Codicon lamps
+ * needed one item per lamp for separate colours, which made the spacing
+ * too wide, and teal vs green codicons were hard to tell apart. Emoji
+ * carry their own clearly separated colours and pack tightly. The white
+ * circle and warning sign need the U+FE0F variation selector: without it
+ * they render as narrow text glyphs and the status bar jitters while
+ * blinking (verified on his PC, 2026-12-19). Frames are stepped by our
+ * own timer, so the pulse looks identical in VS Code and Kiro.
  */
-/**
- * Working lamp frames: a breathing pulse (small -> normal -> large ->
- * normal). Frame-stepped by our own timer instead of $(loading~spin),
- * because the ~spin animation is a VS Code host feature that does not
- * animate in Kiro (verified 2026-12-19); stepping codicons ourselves
- * looks identical in both editors. All codicons share one box width,
- * so the pulse never changes the item width.
- */
-const WORKING_FRAMES = [
-  "$(circle-small-filled)",
-  "$(circle-filled)",
-  "$(circle-large-filled)",
-  "$(circle-filled)",
-];
+const WORKING_FRAMES = ["\u{1F535}", "\u{1FA75}"]; // blue / light blue pulse
 
 function iconFor(state: LedState, frame: number, escalated = false): string {
   switch (state) {
     case "working":
-      // 2 frames per step at 150ms = 300ms per step, 1.2s per breath.
-      return WORKING_FRAMES[Math.floor(frame / 2) % WORKING_FRAMES.length];
+      // 4 frames per step at 150ms = 600ms per step.
+      return WORKING_FRAMES[Math.floor(frame / 4) % WORKING_FRAMES.length];
     case "waiting":
       if (escalated) {
-        // Kept waiting: faster and larger blink, visible peripherally.
-        return frame % 4 < 2
-          ? "$(circle-large-filled)"
-          : "$(circle-outline)";
+        // Kept waiting: faster blink, visible peripherally.
+        return frame % 4 < 2 ? "\u{1F7E0}" : "\u26AA\uFE0F";
       }
       // Slow blink: 4 frames on, 4 frames off at 150ms per frame.
-      return frame % 8 < 4 ? "$(circle-filled)" : "$(circle-outline)";
+      return frame % 8 < 4 ? "\u{1F7E0}" : "\u26AA\uFE0F";
     case "completed":
-      return "$(circle-filled)";
+      return "\u{1F7E2}";
     case "error":
       // Triangle, not a circle: completed vs error must differ by shape,
       // not only by colour (colour-vision differences).
-      return "$(warning)";
+      return "\u26A0\uFE0F";
     case "idle":
-      return "$(circle-outline)";
+      return "\u26AA\uFE0F";
   }
 }
 
@@ -139,7 +120,7 @@ function tooltipLine(s: DisplaySession, now: number): string {
 }
 
 /** Are the hook configs + writer scripts in place? A fresh install has
- *  none, and a grey lamp alone does not tell the user why nothing moves. */
+ *  none, and a white lamp alone does not tell the user why nothing moves. */
 function hooksInstalled(): boolean {
   const files = [
     path.join(os.homedir(), ".copilot", "hooks", "agent-led.json"),
@@ -186,8 +167,8 @@ export function activate(context: vscode.ExtensionContext): void {
     if (model.all.length === 0) {
       // Always show one unlit lamp so the extension's presence is visible
       // before any session starts (requested 2026-12-19).
-      item.text = "$(circle-outline)";
-      item.color = COLORS.idle;
+      item.text = "\u26AA\uFE0F";
+      item.color = undefined;
       const lines = ["**AgentLED**"];
       if (!hooksInstalled()) {
         lines.push(
@@ -216,11 +197,9 @@ export function activate(context: vscode.ExtensionContext): void {
       .get<boolean>("escalateLongWaiting", true);
     const icons = model.shown
       .map((s) => iconFor(s.state, frame, escalate && isEscalatedWaiting(s, now)))
-      .join(" ");
-    item.text =
-      model.overflow > 0 ? `${icons} +${model.overflow}` : icons;
-    // One colour for the whole item: the most attention-worthy state wins.
-    item.color = COLORS[model.shown[0].state];
+      .join("");
+    item.text = model.overflow > 0 ? `${icons} +${model.overflow}` : icons;
+    item.color = undefined;
     const lines = [
       "**AgentLED**",
       ...model.all.map((s) => tooltipLine(s, now)),
@@ -233,8 +212,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!hooksInstalled()) {
       lines.push("フックが設置されていません（表示は古い記録の可能性があります）。");
     }
-    const md = new vscode.MarkdownString(lines.join("\n\n"));
-    item.tooltip = md;
+    item.tooltip = new vscode.MarkdownString(lines.join("\n\n"));
     item.show();
   };
 
