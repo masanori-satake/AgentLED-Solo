@@ -112,7 +112,7 @@ test("JSON with UTF-8 BOM is parsed for ownership", () => {
 });
 
 test("withMarker adds marker without mutating the original object", () => {
-  const original = { version: 1, hooks: { agentStop: [] } };
+  const original: Record<string, unknown> = { version: 1, hooks: { agentStop: [] } };
   const result = withMarker(original);
 
   assert.notEqual(result, original);
