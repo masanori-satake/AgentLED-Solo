@@ -3,6 +3,16 @@
 All notable changes to AgentLED-Solo are documented here.
 変更内容はここに記録します。
 
+## [1.0.3] - 2026-12-28
+
+### English
+
+- Added unit tests for `src/hooks.ts` (hook config ownership, install action, removability, and marker stamping)
+
+### 日本語
+
+- `src/hooks.ts` の単体テストを追加（フック設定の所有判定、インストール時の動作、削除可否、マーカー付与）
+
 ## [1.0.2] - 2026-12-19
 
 - Fixed invalid JSON escapes in the Copilot hook sample (`hooks/copilot/agent-led.hooks.sample.json`) so it can be copied as-is; also added the Marketplace Trusted Publishing (OIDC) trial workflow
