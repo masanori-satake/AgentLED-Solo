@@ -25,3 +25,8 @@ repos:
         entry: scripts/run-pre-commit-check.sh
         language: script
         pass_filenames: false
+      - id: check-readme-anchors
+        name: check README anchors
+        entry: scripts/run-readme-anchor-check.sh
+        language: script
+        pass_filenames: false
