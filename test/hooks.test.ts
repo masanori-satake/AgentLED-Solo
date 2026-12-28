@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   HOOK_MARKER,
   HOOK_MARKER_KEY,
-  WRITER_FILES,
   hookOwnership,
   installAction,
   removable,
@@ -24,13 +23,14 @@ test("marked config is ours, updated on install, removable", () => {
 });
 
 test("legacy 0.1.x configs referencing writer scripts are ours", () => {
+  // 旧形式（0.1.x）の互換性を検証するため、WRITER_FILES 定数ではなく当時のファイル名を固定する。
   const legacyPs1 = JSON.stringify({
     version: 1,
     hooks: {
       agentStop: [
         {
           type: "command",
-          powershell: `powershell -File 'C:\\\\Users\\\\x\\\\.agent-led\\\\hooks\\\\${WRITER_FILES[0]}' -Event agentStop`,
+          powershell: "powershell -File 'C:\\\\Users\\\\x\\\\.agent-led\\\\hooks\\\\agent-led-hook.ps1' -Event agentStop",
         },
       ],
     },
@@ -47,7 +47,7 @@ test("legacy 0.1.x configs referencing writer scripts are ours", () => {
         trigger: "Stop",
         action: {
           type: "command",
-          command: `node "C:\\\\Users\\\\x\\\\.agent-led\\\\hooks\\\\${WRITER_FILES[1]}" Stop`,
+          command: 'node "C:\\\\Users\\\\x\\\\.agent-led\\\\hooks\\\\agent-led-hook.cjs" Stop',
         },
       },
     ],
@@ -84,7 +84,7 @@ test("foreign config without marker or writer script is skipped and not removabl
 });
 
 test("unparseable JSON is treated as foreign and never touched", () => {
-  for (const raw of ["{not json", "", "   ", `// ${WRITER_FILES[0]} not json`]) {
+  for (const raw of ["{not json", "", "   ", "// agent-led-hook.ps1 not json"]) {
     assert.equal(hookOwnership(raw), "foreign");
     assert.equal(installAction(raw), "skip-foreign");
     assert.equal(removable(raw), false);
@@ -97,9 +97,10 @@ test("JSON with UTF-8 BOM is parsed for ownership", () => {
   assert.equal(installAction(markedBom), "update");
   assert.equal(removable(markedBom), true);
 
+  // 旧形式（0.1.x）の互換性を検証するため、当時のファイル名を固定する。
   const legacyBom = `\uFEFF${JSON.stringify({
     version: 1,
-    command: `node ${WRITER_FILES[1]}`,
+    command: "node agent-led-hook.cjs",
   })}`;
   assert.equal(hookOwnership(legacyBom), "ours");
   assert.equal(installAction(legacyBom), "update");
